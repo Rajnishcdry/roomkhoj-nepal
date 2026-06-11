@@ -3,6 +3,7 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
 
 // Load environment variables
 dotenv.config();
@@ -23,6 +24,9 @@ app.use(
     credentials: true,
   }),
 );
+
+// API routes
+app.use("/api/auth", authRoutes);
 
 // Test route
 app.get("/", (req, res) => {
