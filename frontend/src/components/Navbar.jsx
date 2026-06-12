@@ -1,11 +1,20 @@
-import { Link, NavLink } from "react-router-dom";
-import { FiHome, FiSearch, FiUserPlus } from "react-icons/fi";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { FiSearch, FiUserPlus, FiLogOut, FiGrid } from "react-icons/fi";
+import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
   const navLinkClass = ({ isActive }) =>
     isActive
       ? "text-emerald-600 font-semibold"
       : "text-slate-600 hover:text-emerald-600 transition";
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -35,22 +44,48 @@ const Navbar = () => {
           <NavLink to="/about" className={navLinkClass}>
             About
           </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/dashboard" className={navLinkClass}>
+              Dashboard
+            </NavLink>
+          )}
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/login"
-            className="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            Login
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700"
+              >
+                {user?.fullName?.split(" ")[0]} • {user?.role}
+              </Link>
 
-          <Link
-            to="/register"
-            className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
-          >
-            Register
-          </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-100"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-3 md:hidden">
@@ -60,12 +95,31 @@ const Navbar = () => {
           >
             <FiSearch />
           </Link>
-          <Link
-            to="/login"
-            className="rounded-full bg-emerald-600 p-2 text-white"
-          >
-            <FiUserPlus />
-          </Link>
+
+          {isAuthenticated ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="rounded-full bg-emerald-600 p-2 text-white"
+              >
+                <FiGrid />
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full bg-rose-50 p-2 text-rose-600"
+              >
+                <FiLogOut />
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-full bg-emerald-600 p-2 text-white"
+            >
+              <FiUserPlus />
+            </Link>
+          )}
         </div>
       </nav>
     </header>
