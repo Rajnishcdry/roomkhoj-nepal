@@ -3,48 +3,47 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const connectDB = require("./config/db");
+
 const authRoutes = require("./routes/authRoutes");
 const roomRoutes = require("./routes/roomRoutes");
 const inquiryRoutes = require("./routes/inquiryRoutes");
+const visitRequestRoutes = require("./routes/visitRequestRoutes");
 
-// Load environment variables
 dotenv.config();
 
-// Connect to MongoDB
 connectDB();
 
 const app = express();
-
-// Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
 
 app.use(
   cors({
     origin: "http://localhost:5173",
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 
-// API routes
-app.use("/api/auth", authRoutes);
-app.use("/api/rooms", roomRoutes);
-app.use("/api/inquiries", inquiryRoutes);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-// Test route
 app.get("/", (req, res) => {
-  res.status(200).json({
+  res.json({
     success: true,
-    message: "RoomKhoj Nepal API is running successfully",
+    message: "RoomKhoj Nepal API is running",
   });
 });
 
-// 404 route
+app.use("/api/auth", authRoutes);
+app.use("/api/rooms", roomRoutes);
+app.use("/api/inquiries", inquiryRoutes);
+app.use("/api/visit-requests", visitRequestRoutes);
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: "API route not found",
+    message: `Route not found: ${req.originalUrl}`,
   });
 });
 

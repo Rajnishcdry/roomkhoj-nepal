@@ -3,6 +3,7 @@ import { FiHome, FiPlus, FiSearch, FiShield } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import SavedRooms from "../components/SavedRooms";
 import TenantInquiries from "../components/TenantInquiries";
+import TenantVisitRequests from "../components/TenantVisitRequests";
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -104,6 +105,7 @@ const Dashboard = () => {
       </div>
       <SavedRooms />
       <TenantInquiries />
+      <TenantVisitRequests />
     </section>
   );
 };

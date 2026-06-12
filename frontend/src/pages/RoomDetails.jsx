@@ -19,6 +19,7 @@ import {
   saveRoom,
 } from "../services/roomService";
 import { createInquiry } from "../services/inquiryService";
+import { createVisitRequest } from "../services/visitRequestService";
 
 const roomTypeLabels = {
   "single-room": "Single Room",
@@ -52,6 +53,14 @@ const RoomDetails = () => {
   const [inquiryLoading, setInquiryLoading] = useState(false);
   const [inquirySuccess, setInquirySuccess] = useState("");
   const [inquiryError, setInquiryError] = useState("");
+
+  const [visitDate, setVisitDate] = useState("");
+  const [visitTime, setVisitTime] = useState("");
+  const [visitPhone, setVisitPhone] = useState("");
+  const [visitMessage, setVisitMessage] = useState("");
+  const [visitLoading, setVisitLoading] = useState(false);
+  const [visitSuccess, setVisitSuccess] = useState("");
+  const [visitError, setVisitError] = useState("");
 
   const fetchRoom = async () => {
     try {
@@ -166,6 +175,59 @@ const RoomDetails = () => {
       );
     } finally {
       setInquiryLoading(false);
+    }
+  };
+
+  const handleVisitSubmit = async (e) => {
+    e.preventDefault();
+
+    setVisitSuccess("");
+    setVisitError("");
+
+    if (!isAuthenticated) {
+      setVisitError("Please login as a tenant to request a visit.");
+      return;
+    }
+
+    if (user?.role !== "tenant") {
+      setVisitError("Only tenants can request visits.");
+      return;
+    }
+
+    if (!visitDate || !visitTime || !visitPhone) {
+      setVisitError("Please provide visit date, time, and phone number.");
+      return;
+    }
+
+    try {
+      setVisitLoading(true);
+
+      await createVisitRequest({
+        roomId: id,
+        visitDate,
+        visitTime,
+        phone: visitPhone,
+        message: visitMessage,
+      });
+
+      setVisitSuccess("Visit request sent successfully.");
+      setVisitDate("");
+      setVisitTime("");
+      setVisitPhone("");
+      setVisitMessage("");
+    } catch (error) {
+      console.log(
+        "Visit Request Error:",
+        error.response?.data || error.message,
+      );
+
+      setVisitError(
+        error.response?.data?.message ||
+          error.response?.data?.error ||
+          "Unable to send visit request. Check backend route or server console.",
+      );
+    } finally {
+      setVisitLoading(false);
     }
   };
 
@@ -327,7 +389,8 @@ const RoomDetails = () => {
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Save this listing or send an inquiry directly to the landlord.
+              Contact the landlord, send an inquiry, or request a visit for this
+              room.
             </p>
 
             <div className="mt-6 space-y-4">
@@ -434,12 +497,89 @@ const RoomDetails = () => {
               </button>
             </form>
 
-            <button
-              type="button"
-              className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
+            <form
+              onSubmit={handleVisitSubmit}
+              className="mt-6 border-t border-slate-200 pt-6"
             >
-              Request Visit
-            </button>
+              <h3 className="text-sm font-extrabold text-slate-950">
+                Request Visit
+              </h3>
+
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                Choose your preferred visit date and time.
+              </p>
+
+              {visitSuccess && (
+                <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+                  {visitSuccess}
+                </div>
+              )}
+
+              {visitError && (
+                <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                  {visitError}
+                </div>
+              )}
+
+              <div className="mt-4">
+                <label className="text-xs font-bold uppercase text-slate-500">
+                  Visit Date
+                </label>
+                <input
+                  type="date"
+                  value={visitDate}
+                  onChange={(e) => setVisitDate(e.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white"
+                />
+              </div>
+
+              <div className="mt-4">
+                <label className="text-xs font-bold uppercase text-slate-500">
+                  Visit Time
+                </label>
+                <input
+                  type="text"
+                  value={visitTime}
+                  onChange={(e) => setVisitTime(e.target.value)}
+                  placeholder="10:30 AM"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white"
+                />
+              </div>
+
+              <div className="mt-4">
+                <label className="text-xs font-bold uppercase text-slate-500">
+                  Phone
+                </label>
+                <input
+                  type="text"
+                  value={visitPhone}
+                  onChange={(e) => setVisitPhone(e.target.value)}
+                  placeholder="9800000000"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white"
+                />
+              </div>
+
+              <div className="mt-4">
+                <label className="text-xs font-bold uppercase text-slate-500">
+                  Message Optional
+                </label>
+                <textarea
+                  value={visitMessage}
+                  onChange={(e) => setVisitMessage(e.target.value)}
+                  rows="3"
+                  placeholder="I would like to visit this room..."
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={visitLoading}
+                className="mt-4 w-full rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-bold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {visitLoading ? "Sending..." : "Request Visit"}
+              </button>
+            </form>
           </aside>
         </div>
       </div>

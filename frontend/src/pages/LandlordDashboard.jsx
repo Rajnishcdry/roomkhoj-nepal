@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { getMyRooms } from "../services/roomService";
 import LandlordInquiries from "../components/LandlordInquiries";
+import LandlordVisitRequests from "../components/LandlordVisitRequests";
 
 const statusStyles = {
   pending: "bg-amber-50 text-amber-700",
@@ -251,6 +252,7 @@ const LandlordDashboard = () => {
         </div>
 
         <LandlordInquiries />
+        <LandlordVisitRequests />
       </div>
     </section>
   );
