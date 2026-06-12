@@ -20,7 +20,6 @@ const protect = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
     const user = await User.findById(decoded.userId).select("-password");
 
     if (!user) {
@@ -30,8 +29,14 @@ const protect = async (req, res, next) => {
       });
     }
 
-    req.user = user;
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked. Please contact admin.",
+      });
+    }
 
+    req.user = user;
     next();
   } catch (error) {
     console.error("Auth Middleware Error:", error);

@@ -12,6 +12,8 @@ import About from "./pages/About";
 import Dashboard from "./pages/Dashboard";
 import LandlordDashboard from "./pages/LandlordDashboard";
 import AddRoom from "./pages/AddRoom";
+import EditRoom from "./pages/EditRoom";
+import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
@@ -69,6 +71,22 @@ const router = createBrowserRouter([
           <RoleRoute allowedRoles={["landlord"]}>
             <AddRoom />
           </RoleRoute>
+        ),
+      },
+      {
+        path: "landlord/edit-room/:id",
+        element: (
+          <RoleRoute allowedRoles={["landlord"]}>
+            <EditRoom />
+          </RoleRoute>
+        ),
+      },
+      {
+        path: "profile",
+        element: (
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
         ),
       },
       {

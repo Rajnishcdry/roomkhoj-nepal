@@ -51,9 +51,14 @@ const Navbar = () => {
           </NavLink>
 
           {isAuthenticated && (
-            <NavLink to={dashboardPath} className={navLinkClass}>
-              Dashboard
-            </NavLink>
+            <>
+              <NavLink to={dashboardPath} className={navLinkClass}>
+                Dashboard
+              </NavLink>
+              <NavLink to="/profile" className={navLinkClass}>
+                Profile
+              </NavLink>
+            </>
           )}
         </div>
 

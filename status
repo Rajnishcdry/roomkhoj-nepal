@@ -1,0 +1,14 @@
+[33m8a1713b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Add tenant visit request workflow
+[33m68a1b41[m Add tenant inquiry and landlord response tracking
+[33mfc0ae31[m Add tenant saved rooms feature
+[33m54bd7c5[m Improve dashboard routing and add demo room seed data
+[33m5e6c31d[m Add admin dashboard for managing room listings
+[33m9f6ce20[m Add landlord dashboard and room submission form
+[33m5e8cb9f[m Display approved room listings with filters and details page
+[33m8cfc6d4[m Add admin room approval APIs and dashboard stats
+[33m6da8065[m Add room listing model and landlord room APIs
+[33mc7987e0[m Update platform scope from student rental to tenant rental
+[33m83d9c15[m Connect frontend authentication with backend API
+[33mf6789ed[m Set up React frontend with Tailwind layout and routing
+[33m9dcb972[m Add user authentication with role-based access
+[33m4a3b026[m Initial backend setup with Express and MongoDB connection

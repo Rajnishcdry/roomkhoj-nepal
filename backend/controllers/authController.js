@@ -55,6 +55,9 @@ const registerUser = async (req, res) => {
         phone: user.phone,
         role: user.role,
         isVerified: user.isVerified,
+        isBlocked: user.isBlocked,
+        address: user.address,
+        avatar: user.avatar,
       },
     });
   } catch (error) {
@@ -91,6 +94,13 @@ const loginUser = async (req, res) => {
       });
     }
 
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked. Please contact admin.",
+      });
+    }
+
     const isPasswordMatched = await user.matchPassword(password);
 
     if (!isPasswordMatched) {
@@ -113,6 +123,9 @@ const loginUser = async (req, res) => {
         phone: user.phone,
         role: user.role,
         isVerified: user.isVerified,
+        isBlocked: user.isBlocked,
+        address: user.address,
+        avatar: user.avatar,
       },
     });
   } catch (error) {

@@ -5,6 +5,8 @@ const {
   getRooms,
   getRoomById,
   getMyRooms,
+  updateMyRoom,
+  deleteMyRoom,
   adminGetAllRooms,
   adminGetPendingRooms,
   adminUpdateRoomStatus,
@@ -20,6 +22,20 @@ router.get("/", getRooms);
 router.get("/my-rooms", protect, authorizeRoles("landlord"), getMyRooms);
 
 router.post("/", protect, authorizeRoles("landlord"), createRoom);
+
+router.put(
+  "/my-rooms/:id",
+  protect,
+  authorizeRoles("landlord"),
+  updateMyRoom
+);
+
+router.delete(
+  "/my-rooms/:id",
+  protect,
+  authorizeRoles("landlord"),
+  deleteMyRoom
+);
 
 // Admin routes must come before "/:id"
 router.get("/admin/all", protect, authorizeRoles("admin"), adminGetAllRooms);

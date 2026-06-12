@@ -161,6 +161,112 @@ const getMyRooms = async (req, res) => {
   }
 };
 
+
+// @desc    Update logged-in landlord's own room
+// @route   PUT /api/rooms/my-rooms/:id
+// @access  Private/Landlord
+const updateMyRoom = async (req, res) => {
+  try {
+    const room = await Room.findById(req.params.id);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room listing not found",
+      });
+    }
+
+    if (room.landlord.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not allowed to update this listing",
+      });
+    }
+
+    const allowedFields = [
+      "title",
+      "description",
+      "roomType",
+      "rent",
+      "deposit",
+      "area",
+      "city",
+      "address",
+      "nearbyLandmark",
+      "facilities",
+      "preferredTenant",
+      "availableFrom",
+      "images",
+      "contactPhone",
+      "isAvailable",
+    ];
+
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        room[field] = req.body[field];
+      }
+    });
+
+    if (room.status === "approved") {
+      room.status = "pending";
+    }
+
+    await room.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Room listing updated successfully and sent for admin review",
+      room,
+    });
+  } catch (error) {
+    console.error("Update My Room Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating room listing",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Delete logged-in landlord's own room
+// @route   DELETE /api/rooms/my-rooms/:id
+// @access  Private/Landlord
+const deleteMyRoom = async (req, res) => {
+  try {
+    const room = await Room.findById(req.params.id);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room listing not found",
+      });
+    }
+
+    if (room.landlord.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not allowed to delete this listing",
+      });
+    }
+
+    await room.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: "Room listing deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete My Room Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while deleting room listing",
+      error: error.message,
+    });
+  }
+};
+
 // @desc    Admin get all room listings
 // @route   GET /api/rooms/admin/all
 // @access  Private/Admin
@@ -310,6 +416,8 @@ module.exports = {
   getRooms,
   getRoomById,
   getMyRooms,
+  updateMyRoom,
+  deleteMyRoom,
   adminGetAllRooms,
   adminGetPendingRooms,
   adminUpdateRoomStatus,

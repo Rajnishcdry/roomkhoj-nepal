@@ -3,13 +3,15 @@ import { Link } from "react-router-dom";
 import {
   FiCheckCircle,
   FiClock,
+  FiEdit2,
   FiEye,
   FiHome,
+  FiTrash2,
   FiPlusCircle,
   FiRefreshCw,
   FiXCircle,
 } from "react-icons/fi";
-import { getMyRooms } from "../services/roomService";
+import { deleteMyRoom, getMyRooms } from "../services/roomService";
 import LandlordInquiries from "../components/LandlordInquiries";
 import LandlordVisitRequests from "../components/LandlordVisitRequests";
 
@@ -42,6 +44,21 @@ const LandlordDashboard = () => {
   useEffect(() => {
     fetchMyRooms();
   }, []);
+
+  const handleDeleteRoom = async (roomId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this listing? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteMyRoom(roomId);
+      await fetchMyRooms();
+    } catch (error) {
+      alert(error.response?.data?.message || "Unable to delete listing.");
+    }
+  };
 
   const totalRooms = rooms.length;
   const pendingRooms = rooms.filter((room) => room.status === "pending").length;
@@ -230,19 +247,32 @@ const LandlordDashboard = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-start justify-end">
-                      {room.status === "approved" ? (
+                    <div className="flex flex-wrap items-start justify-end gap-2">
+                      {room.status === "approved" && (
                         <Link
                           to={`/rooms/${room._id}`}
                           className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 hover:bg-emerald-100"
                         >
                           View
                         </Link>
-                      ) : (
-                        <span className="rounded-full bg-slate-50 px-4 py-2 text-sm font-bold text-slate-500">
-                          Waiting
-                        </span>
                       )}
+
+                      <Link
+                        to={`/landlord/edit-room/${room._id}`}
+                        className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-100"
+                      >
+                        <FiEdit2 />
+                        Edit
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteRoom(room._id)}
+                        className="inline-flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2 text-sm font-bold text-rose-600 hover:bg-rose-100"
+                      >
+                        <FiTrash2 />
+                        Delete
+                      </button>
                     </div>
                   </div>
                 );

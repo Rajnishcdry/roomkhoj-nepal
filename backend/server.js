@@ -8,6 +8,7 @@ const authRoutes = require("./routes/authRoutes");
 const roomRoutes = require("./routes/roomRoutes");
 const inquiryRoutes = require("./routes/inquiryRoutes");
 const visitRequestRoutes = require("./routes/visitRequestRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 dotenv.config();
 
@@ -39,6 +40,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/rooms", roomRoutes);
 app.use("/api/inquiries", inquiryRoutes);
 app.use("/api/visit-requests", visitRequestRoutes);
+app.use("/api/users", userRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

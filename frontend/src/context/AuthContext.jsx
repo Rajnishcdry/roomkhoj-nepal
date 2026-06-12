@@ -45,6 +45,7 @@ export const AuthProvider = ({ children }) => {
 
       const response = await API.get("/auth/me");
       setUser(response.data.user);
+      localStorage.setItem("roomkhojUser", JSON.stringify(response.data.user));
     } catch (error) {
       localStorage.removeItem("roomkhojToken");
       localStorage.removeItem("roomkhojUser");
@@ -72,6 +73,8 @@ export const AuthProvider = ({ children }) => {
     register,
     login,
     logout,
+    refreshUser: fetchCurrentUser,
+    setUser,
     isAuthenticated: Boolean(user && token),
   };
 

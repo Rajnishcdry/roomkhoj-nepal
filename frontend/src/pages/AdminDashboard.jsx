@@ -8,6 +8,7 @@ import {
   FiShield,
   FiXCircle,
 } from "react-icons/fi";
+import AdminUsers from "../components/AdminUsers";
 import {
   adminGetAllRooms,
   adminGetRoomStats,
@@ -216,6 +217,8 @@ const AdminDashboard = () => {
             </div>
           )}
         </div>
+
+        <AdminUsers />
       </div>
     </section>
   );

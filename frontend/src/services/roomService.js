@@ -52,3 +52,14 @@ export const getSavedRooms = async () => {
   const response = await API.get("/auth/saved-rooms");
   return response.data;
 };
+
+
+export const updateMyRoom = async (roomId, roomData) => {
+  const response = await API.put(`/rooms/my-rooms/${roomId}`, roomData);
+  return response.data;
+};
+
+export const deleteMyRoom = async (roomId) => {
+  const response = await API.delete(`/rooms/my-rooms/${roomId}`);
+  return response.data;
+};
