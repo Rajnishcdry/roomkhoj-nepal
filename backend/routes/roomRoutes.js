@@ -5,6 +5,10 @@ const {
   getRooms,
   getRoomById,
   getMyRooms,
+  adminGetAllRooms,
+  adminGetPendingRooms,
+  adminUpdateRoomStatus,
+  adminGetRoomStats,
 } = require("../controllers/roomController");
 
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
@@ -16,6 +20,25 @@ router.get("/", getRooms);
 router.get("/my-rooms", protect, authorizeRoles("landlord"), getMyRooms);
 
 router.post("/", protect, authorizeRoles("landlord"), createRoom);
+
+// Admin routes must come before "/:id"
+router.get("/admin/all", protect, authorizeRoles("admin"), adminGetAllRooms);
+
+router.get(
+  "/admin/pending",
+  protect,
+  authorizeRoles("admin"),
+  adminGetPendingRooms,
+);
+
+router.get("/admin/stats", protect, authorizeRoles("admin"), adminGetRoomStats);
+
+router.patch(
+  "/admin/:id/status",
+  protect,
+  authorizeRoles("admin"),
+  adminUpdateRoomStatus,
+);
 
 router.get("/:id", getRoomById);
 

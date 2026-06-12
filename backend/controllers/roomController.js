@@ -161,9 +161,157 @@ const getMyRooms = async (req, res) => {
   }
 };
 
+// @desc    Admin get all room listings
+// @route   GET /api/rooms/admin/all
+// @access  Private/Admin
+const adminGetAllRooms = async (req, res) => {
+  try {
+    const rooms = await Room.find()
+      .populate("landlord", "fullName email phone role isVerified")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: rooms.length,
+      rooms,
+    });
+  } catch (error) {
+    console.error("Admin Get All Rooms Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching all room listings",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Admin get pending room listings
+// @route   GET /api/rooms/admin/pending
+// @access  Private/Admin
+const adminGetPendingRooms = async (req, res) => {
+  try {
+    const rooms = await Room.find({ status: "pending" })
+      .populate("landlord", "fullName email phone role isVerified")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: rooms.length,
+      rooms,
+    });
+  } catch (error) {
+    console.error("Admin Get Pending Rooms Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching pending room listings",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Admin update room listing status
+// @route   PATCH /api/rooms/admin/:id/status
+// @access  Private/Admin
+const adminUpdateRoomStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = ["pending", "approved", "rejected", "rented"];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid status value",
+      });
+    }
+
+    const room = await Room.findById(req.params.id);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room listing not found",
+      });
+    }
+
+    room.status = status;
+
+    if (status === "rented") {
+      room.isAvailable = false;
+    }
+
+    if (status === "approved" || status === "pending") {
+      room.isAvailable = true;
+    }
+
+    if (status === "rejected") {
+      room.isAvailable = false;
+    }
+
+    await room.save();
+
+    return res.status(200).json({
+      success: true,
+      message: `Room listing status updated to ${status}`,
+      room,
+    });
+  } catch (error) {
+    console.error("Admin Update Room Status Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating room status",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Admin dashboard statistics
+// @route   GET /api/rooms/admin/stats
+// @access  Private/Admin
+const adminGetRoomStats = async (req, res) => {
+  try {
+    const totalRooms = await Room.countDocuments();
+    const pendingRooms = await Room.countDocuments({ status: "pending" });
+    const approvedRooms = await Room.countDocuments({ status: "approved" });
+    const rejectedRooms = await Room.countDocuments({ status: "rejected" });
+    const rentedRooms = await Room.countDocuments({ status: "rented" });
+    const availableRooms = await Room.countDocuments({
+      status: "approved",
+      isAvailable: true,
+    });
+
+    return res.status(200).json({
+      success: true,
+      stats: {
+        totalRooms,
+        pendingRooms,
+        approvedRooms,
+        rejectedRooms,
+        rentedRooms,
+        availableRooms,
+      },
+    });
+  } catch (error) {
+    console.error("Admin Room Stats Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching room statistics",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   createRoom,
   getRooms,
   getRoomById,
   getMyRooms,
+  adminGetAllRooms,
+  adminGetPendingRooms,
+  adminUpdateRoomStatus,
+  adminGetRoomStats,
 };
