@@ -20,7 +20,7 @@ const Dashboard = () => {
         </p>
 
         <div className="mt-8 rounded-2xl bg-slate-50 p-5 text-sm text-slate-600">
-          Role-based dashboards for students, landlords, and admins will be
+          Role-based dashboards for tenants, landlords, and admins will be
           added in upcoming steps.
         </div>
       </div>

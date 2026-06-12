@@ -37,8 +37,8 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["student", "landlord", "admin"],
-      default: "student",
+      enum: ["tenant", "landlord", "admin"],
+      default: "tenant",
     },
 
     isVerified: {

@@ -29,7 +29,7 @@ const Navbar = () => {
               RoomKhoj
             </h1>
             <p className="text-xs font-medium text-slate-500">
-              Student Rentals Nepal
+              Tenant Rentals Nepal
             </p>
           </div>
         </Link>

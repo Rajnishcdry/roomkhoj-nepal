@@ -15,12 +15,12 @@ const registerUser = async (req, res) => {
       });
     }
 
-    const allowedRoles = ["student", "landlord"];
+    const allowedRoles = ["tenant", "landlord"];
 
     if (role && !allowedRoles.includes(role)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid role. You can register only as student or landlord",
+        message: "Invalid role. You can register only as tenant or landlord",
       });
     }
 
@@ -38,7 +38,7 @@ const registerUser = async (req, res) => {
       email,
       phone,
       password,
-      role: role || "student",
+      role: role || "tenant",
     });
 
     const token = generateToken(user._id);

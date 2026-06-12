@@ -22,19 +22,19 @@ const features = [
     icon: FiShield,
     title: "Verified Listings",
     description:
-      "Rooms are reviewed before being visible, helping students avoid fake posts and unreliable contacts.",
+      "Rooms are reviewed before being visible, helping tenants avoid fake posts and unreliable contacts.",
   },
   {
     icon: FiSliders,
     title: "Smart Filters",
     description:
-      "Filter rooms by area, price, type, facilities, availability, and student preferences.",
+      "Filter rooms by area, price, type, facilities, availability, and tenant preferences.",
   },
   {
     icon: FiUsers,
     title: "Direct Landlord Contact",
     description:
-      "Students can send inquiries and visit requests directly to landlords without depending on brokers.",
+      "Tenants can send inquiries and visit requests directly to landlords without depending on brokers.",
   },
 ];
 
@@ -49,7 +49,7 @@ const Home = () => {
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-medium text-emerald-700 shadow-sm">
               <FiMapPin />
-              Student room rental platform for Kathmandu
+              Tenant room rental platform for Kathmandu
             </div>
 
             <h1 className="max-w-2xl text-4xl font-extrabold tracking-tight text-slate-950 md:text-5xl lg:text-6xl">
@@ -57,7 +57,7 @@ const Home = () => {
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-              RoomKhoj Nepal helps students search safe, affordable, and
+              RoomKhoj Nepal helps tenants search safe, affordable, and
               verified rooms or flats based on area, rent, facilities, and
               availability.
             </p>
@@ -100,7 +100,7 @@ const Home = () => {
               <div className="overflow-hidden rounded-[1.5rem] bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80"
-                  alt="Student room"
+                  alt="tenant room"
                   className="h-[420px] w-full object-cover"
                 />
               </div>
@@ -162,7 +162,7 @@ const Home = () => {
             Why RoomKhoj?
           </p>
           <h2 className="mt-3 text-3xl font-extrabold text-slate-950 md:text-4xl">
-            Built for students, landlords, and platform safety.
+            Built for tenants, landlords, and platform safety.
           </h2>
           <p className="mt-4 text-slate-600">
             The platform is designed with real-world rental problems in mind:

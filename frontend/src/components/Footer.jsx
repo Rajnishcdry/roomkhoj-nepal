@@ -5,8 +5,8 @@ const Footer = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900">RoomKhoj Nepal</h2>
           <p className="mt-3 max-w-sm text-sm leading-6 text-slate-600">
-            Helping students find safe, affordable, and verified rooms near
-            colleges and major areas of Kathmandu.
+            Helping tenants find safe, affordable, and verified rooms or flats
+            across major areas of Kathmandu.
           </p>
         </div>
 
@@ -25,7 +25,7 @@ const Footer = () => {
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             <li>Kathmandu, Nepal</li>
             <li>support@roomkhoj.com</li>
-            <li>For students and landlords</li>
+            <li>For tenants and landlords</li>
           </ul>
         </div>
       </div>

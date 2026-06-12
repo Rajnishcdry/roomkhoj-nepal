@@ -6,14 +6,15 @@ const About = () => {
       </p>
 
       <h1 className="mt-3 text-3xl font-extrabold text-slate-950 md:text-4xl">
-        A student-focused room rental platform for Kathmandu.
+        A tenant-focused room rental platform for Kathmandu.
       </h1>
 
       <p className="mt-5 leading-8 text-slate-600">
-        Many students move to Kathmandu for higher education but struggle to
-        find safe and suitable rooms near their college. RoomKhoj Nepal aims to
-        solve this problem by connecting students with verified landlords,
-        searchable listings, clear facilities, and direct communication.
+        Many people move to Kathmandu for study, work, business, or family
+        reasons but struggle to find safe and suitable rooms or flats. RoomKhoj
+        Nepal aims to solve this problem by connecting tenants with verified
+        landlords, searchable listings, clear facilities, and direct
+        communication.
       </p>
     </section>
   );

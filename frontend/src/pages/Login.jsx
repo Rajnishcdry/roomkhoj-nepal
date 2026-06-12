@@ -128,7 +128,7 @@ const Login = () => {
             </div>
             <div>
               <h2 className="text-xl font-bold">RoomKhoj Nepal</h2>
-              <p className="text-sm text-emerald-50">Student Rentals</p>
+              <p className="text-sm text-emerald-50">Tenant Rentals</p>
             </div>
           </Link>
         </div>
@@ -141,7 +141,7 @@ const Login = () => {
             Access verified rooms, inquiries, and dashboard features.
           </h1>
           <p className="mt-5 max-w-md leading-7 text-emerald-50">
-            Students can search and save rooms, while landlords can manage
+            Tenants can search and save rooms, while landlords can manage
             listings and communicate with interested tenants.
           </p>
         </div>

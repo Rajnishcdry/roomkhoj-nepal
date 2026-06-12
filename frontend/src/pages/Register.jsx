@@ -19,7 +19,7 @@ const Register = () => {
     email: "",
     phone: "",
     password: "",
-    role: "student",
+    role: "tenant",
   });
 
   const [error, setError] = useState("");
@@ -70,7 +70,7 @@ const Register = () => {
             </div>
             <div>
               <h2 className="text-xl font-bold">RoomKhoj Nepal</h2>
-              <p className="text-sm text-emerald-50">Student Rentals</p>
+              <p className="text-sm text-emerald-50">tenant Rentals</p>
             </div>
           </Link>
         </div>
@@ -83,8 +83,8 @@ const Register = () => {
             Find rooms or list your vacant property with confidence.
           </h1>
           <p className="mt-5 max-w-md leading-7 text-emerald-50">
-            Register as a student to search rooms or as a landlord to publish
-            verified listings for students in Kathmandu.
+            Register as a tenant to search rooms or as a landlord to publish
+            verified listings for tenants in Kathmandu.
           </p>
         </div>
 
@@ -112,7 +112,7 @@ const Register = () => {
                 <h2 className="text-xl font-bold text-slate-900">
                   RoomKhoj Nepal
                 </h2>
-                <p className="text-xs text-slate-500">Student Rentals</p>
+                <p className="text-xs text-slate-500">tenant Rentals</p>
               </div>
             </Link>
           </div>
@@ -127,7 +127,7 @@ const Register = () => {
             </h1>
 
             <p className="mt-2 text-sm text-slate-600">
-              Create your account as a student or landlord.
+              Create your account as a tenant or landlord.
             </p>
 
             {error && (
@@ -212,7 +212,7 @@ const Register = () => {
                 <div className="mt-2 grid grid-cols-2 gap-3">
                   <label
                     className={`cursor-pointer rounded-2xl border p-4 text-sm font-semibold ${
-                      formData.role === "student"
+                      formData.role === "tenant"
                         ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                         : "border-slate-200 bg-slate-50 text-slate-600"
                     }`}
@@ -220,12 +220,12 @@ const Register = () => {
                     <input
                       type="radio"
                       name="role"
-                      value="student"
-                      checked={formData.role === "student"}
+                      value="tenant"
+                      checked={formData.role === "tenant"}
                       onChange={handleChange}
                       className="hidden"
                     />
-                    Student
+                    Tenant
                   </label>
 
                   <label
