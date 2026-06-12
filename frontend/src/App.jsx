@@ -10,6 +10,9 @@ import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import "./App.css";
 import RoomDetails from "./pages/RoomDetails";
+import RoleRoute from "./components/RoleRoute";
+import LandlordDashboard from "./pages/LandlordDashboard";
+import AddRoom from "./pages/AddRoom";
 
 const router = createBrowserRouter([
   {
@@ -47,6 +50,22 @@ const router = createBrowserRouter([
           <ProtectedRoute>
             <Dashboard />
           </ProtectedRoute>
+        ),
+      },
+      {
+        path: "landlord/dashboard",
+        element: (
+          <RoleRoute allowedRoles={["landlord"]}>
+            <LandlordDashboard />
+          </RoleRoute>
+        ),
+      },
+      {
+        path: "landlord/add-room",
+        element: (
+          <RoleRoute allowedRoles={["landlord"]}>
+            <AddRoom />
+          </RoleRoute>
         ),
       },
     ],

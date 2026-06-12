@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import {
   FiMapPin,
   FiSearch,
@@ -39,6 +40,15 @@ const features = [
 ];
 
 const Home = () => {
+  const { user, isAuthenticated } = useAuth();
+
+  const listRoomPath =
+    isAuthenticated && user?.role === "landlord"
+      ? "/landlord/add-room"
+      : isAuthenticated
+        ? "/dashboard"
+        : "/register";
+
   return (
     <div>
       <section className="relative overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-cyan-50">
@@ -57,9 +67,8 @@ const Home = () => {
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-              RoomKhoj Nepal helps tenants search safe, affordable, and
-              verified rooms or flats based on area, rent, facilities, and
-              availability.
+              RoomKhoj Nepal helps tenants search safe, affordable, and verified
+              rooms or flats based on area, rent, facilities, and availability.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -72,7 +81,7 @@ const Home = () => {
               </Link>
 
               <Link
-                to="/register"
+                to={listRoomPath}
                 className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-7 py-3 text-sm font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
               >
                 List Your Room

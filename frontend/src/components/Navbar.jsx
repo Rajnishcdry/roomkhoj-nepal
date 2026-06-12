@@ -45,7 +45,12 @@ const Navbar = () => {
             About
           </NavLink>
           {isAuthenticated && (
-            <NavLink to="/dashboard" className={navLinkClass}>
+            <NavLink
+              to={
+                user?.role === "landlord" ? "/landlord/dashboard" : "/dashboard"
+              }
+              className={navLinkClass}
+            >
               Dashboard
             </NavLink>
           )}
