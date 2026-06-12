@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
+const Room = require("../models/Room");
 
 // @desc    Register new user
 // @route   POST /api/auth/register
@@ -144,8 +145,130 @@ const getMe = async (req, res) => {
   }
 };
 
+// @desc    Save room to tenant favorites
+// @route   POST /api/auth/saved-rooms/:roomId
+// @access  Private/Tenant
+const saveRoom = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+
+    const room = await Room.findById(roomId);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: "Room not found",
+      });
+    }
+
+    if (room.status !== "approved" || !room.isAvailable) {
+      return res.status(400).json({
+        success: false,
+        message: "Only approved and available rooms can be saved",
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+
+    const alreadySaved = user.savedRooms.some(
+      (savedRoomId) => savedRoomId.toString() === roomId,
+    );
+
+    if (alreadySaved) {
+      return res.status(400).json({
+        success: false,
+        message: "Room already saved",
+      });
+    }
+
+    user.savedRooms.push(roomId);
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Room saved successfully",
+      savedRooms: user.savedRooms,
+    });
+  } catch (error) {
+    console.error("Save Room Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while saving room",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Remove saved room
+// @route   DELETE /api/auth/saved-rooms/:roomId
+// @access  Private/Tenant
+const removeSavedRoom = async (req, res) => {
+  try {
+    const { roomId } = req.params;
+
+    const user = await User.findById(req.user._id);
+
+    user.savedRooms = user.savedRooms.filter(
+      (savedRoomId) => savedRoomId.toString() !== roomId,
+    );
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Room removed from saved list",
+      savedRooms: user.savedRooms,
+    });
+  } catch (error) {
+    console.error("Remove Saved Room Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while removing saved room",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Get tenant saved rooms
+// @route   GET /api/auth/saved-rooms
+// @access  Private/Tenant
+const getSavedRooms = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate({
+      path: "savedRooms",
+      populate: {
+        path: "landlord",
+        select: "fullName phone email isVerified",
+      },
+    });
+
+    const savedRooms = user.savedRooms.filter(
+      (room) => room.status === "approved" && room.isAvailable,
+    );
+
+    return res.status(200).json({
+      success: true,
+      count: savedRooms.length,
+      rooms: savedRooms,
+    });
+  } catch (error) {
+    console.error("Get Saved Rooms Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching saved rooms",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
   getMe,
+  saveRoom,
+  removeSavedRoom,
+  getSavedRooms,
 };

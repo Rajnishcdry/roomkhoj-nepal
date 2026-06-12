@@ -37,3 +37,18 @@ export const adminUpdateRoomStatus = async (roomId, status) => {
 
   return response.data;
 };
+
+export const saveRoom = async (roomId) => {
+  const response = await API.post(`/auth/saved-rooms/${roomId}`);
+  return response.data;
+};
+
+export const removeSavedRoom = async (roomId) => {
+  const response = await API.delete(`/auth/saved-rooms/${roomId}`);
+  return response.data;
+};
+
+export const getSavedRooms = async () => {
+  const response = await API.get("/auth/saved-rooms");
+  return response.data;
+};

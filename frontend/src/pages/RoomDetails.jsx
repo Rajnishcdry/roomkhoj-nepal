@@ -5,12 +5,19 @@ import {
   FiCalendar,
   FiCheckCircle,
   FiEye,
+  FiHeart,
   FiHome,
   FiMapPin,
   FiPhone,
   FiUser,
 } from "react-icons/fi";
-import { getRoomById } from "../services/roomService";
+import { useAuth } from "../context/AuthContext";
+import {
+  getRoomById,
+  getSavedRooms,
+  removeSavedRoom,
+  saveRoom,
+} from "../services/roomService";
 
 const roomTypeLabels = {
   "single-room": "Single Room",
@@ -20,11 +27,23 @@ const roomTypeLabels = {
   "hostel-room": "Hostel Room",
 };
 
+const preferredTenantLabels = {
+  anyone: "Anyone",
+  student: "Student",
+  family: "Family",
+  "working-professional": "Working Professional",
+  "female-only": "Female Only",
+  "male-only": "Male Only",
+};
+
 const RoomDetails = () => {
   const { id } = useParams();
+  const { user, isAuthenticated } = useAuth();
 
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [saveLoading, setSaveLoading] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const [error, setError] = useState("");
 
   const fetchRoom = async () => {
@@ -44,9 +63,60 @@ const RoomDetails = () => {
     }
   };
 
+  const checkSavedStatus = async () => {
+    try {
+      if (!isAuthenticated || user?.role !== "tenant") {
+        setIsSaved(false);
+        return;
+      }
+
+      const data = await getSavedRooms();
+
+      const alreadySaved = data.rooms?.some(
+        (savedRoom) => savedRoom._id === id,
+      );
+
+      setIsSaved(Boolean(alreadySaved));
+    } catch (error) {
+      console.log("Saved status check failed:", error);
+    }
+  };
+
   useEffect(() => {
     fetchRoom();
   }, [id]);
+
+  useEffect(() => {
+    checkSavedStatus();
+  }, [id, isAuthenticated, user?.role]);
+
+  const handleSaveToggle = async () => {
+    try {
+      if (!isAuthenticated) {
+        alert("Please login as a tenant to save rooms.");
+        return;
+      }
+
+      if (user?.role !== "tenant") {
+        alert("Only tenants can save rooms.");
+        return;
+      }
+
+      setSaveLoading(true);
+
+      if (isSaved) {
+        await removeSavedRoom(id);
+        setIsSaved(false);
+      } else {
+        await saveRoom(id);
+        setIsSaved(true);
+      }
+    } catch (error) {
+      alert(error.response?.data?.message || "Unable to update saved room.");
+    } finally {
+      setSaveLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -62,7 +132,11 @@ const RoomDetails = () => {
         <h1 className="text-2xl font-extrabold text-slate-950">
           Room not found
         </h1>
-        <p className="mt-3 text-slate-600">{error}</p>
+
+        <p className="mt-3 text-slate-600">
+          {error || "The room listing could not be found."}
+        </p>
+
         <Link
           to="/rooms"
           className="mt-6 inline-block rounded-full bg-emerald-600 px-6 py-3 text-sm font-bold text-white"
@@ -138,22 +212,40 @@ const RoomDetails = () => {
                   label="Type"
                   value={roomTypeLabels[room.roomType] || room.roomType}
                 />
+
                 <InfoBox
                   icon={FiCalendar}
                   label="Available From"
                   value={availableDate}
                 />
+
                 <InfoBox
                   icon={FiEye}
                   label="Views"
                   value={`${room.views || 0}`}
                 />
+
                 <InfoBox
                   icon={FiUser}
                   label="Preferred"
-                  value={room.preferredTenant || "anyone"}
+                  value={
+                    preferredTenantLabels[room.preferredTenant] ||
+                    room.preferredTenant ||
+                    "Anyone"
+                  }
                 />
               </div>
+
+              {room.nearbyLandmark && (
+                <div className="mt-7 rounded-3xl bg-slate-50 p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Nearby Landmark
+                  </p>
+                  <p className="mt-2 font-semibold text-slate-800">
+                    {room.nearbyLandmark}
+                  </p>
+                </div>
+              )}
 
               <div className="mt-7">
                 <h2 className="text-xl font-extrabold text-slate-950">
@@ -220,7 +312,25 @@ const RoomDetails = () => {
 
             <button
               type="button"
-              className="mt-6 w-full rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-emerald-700"
+              onClick={handleSaveToggle}
+              disabled={saveLoading}
+              className={`mt-6 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold ${
+                isSaved
+                  ? "bg-rose-50 text-rose-600 hover:bg-rose-100"
+                  : "bg-emerald-600 text-white hover:bg-emerald-700"
+              } disabled:cursor-not-allowed disabled:opacity-70`}
+            >
+              <FiHeart className={isSaved ? "fill-current" : ""} />
+              {saveLoading
+                ? "Updating..."
+                : isSaved
+                  ? "Remove from Saved"
+                  : "Save Room"}
+            </button>
+
+            <button
+              type="button"
+              className="mt-3 w-full rounded-2xl bg-slate-950 px-5 py-3.5 text-sm font-bold text-white hover:bg-slate-800"
             >
               Send Inquiry
             </button>

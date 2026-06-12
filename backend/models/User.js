@@ -51,6 +51,12 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    savedRooms: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Room",
+      },
+    ],
     address: {
       type: String,
       default: "",
