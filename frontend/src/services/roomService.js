@@ -19,3 +19,21 @@ export const getMyRooms = async () => {
   const response = await API.get("/rooms/my-rooms");
   return response.data;
 };
+
+export const adminGetRoomStats = async () => {
+  const response = await API.get("/rooms/admin/stats");
+  return response.data;
+};
+
+export const adminGetAllRooms = async () => {
+  const response = await API.get("/rooms/admin/all");
+  return response.data;
+};
+
+export const adminUpdateRoomStatus = async (roomId, status) => {
+  const response = await API.patch(`/rooms/admin/${roomId}/status`, {
+    status,
+  });
+
+  return response.data;
+};

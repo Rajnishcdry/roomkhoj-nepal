@@ -47,7 +47,11 @@ const Navbar = () => {
           {isAuthenticated && (
             <NavLink
               to={
-                user?.role === "landlord" ? "/landlord/dashboard" : "/dashboard"
+                user?.role === "landlord"
+                  ? "/landlord/dashboard"
+                  : user?.role === "admin"
+                    ? "/admin/dashboard"
+                    : "/dashboard"
               }
               className={navLinkClass}
             >
@@ -60,7 +64,13 @@ const Navbar = () => {
           {isAuthenticated ? (
             <>
               <Link
-                to="/dashboard"
+                to={
+                  user?.role === "landlord"
+                    ? "/landlord/dashboard"
+                    : user?.role === "admin"
+                      ? "/admin/dashboard"
+                      : "/dashboard"
+                }
                 className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700"
               >
                 {user?.fullName?.split(" ")[0]} • {user?.role}

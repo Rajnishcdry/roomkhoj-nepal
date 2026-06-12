@@ -13,6 +13,7 @@ import RoomDetails from "./pages/RoomDetails";
 import RoleRoute from "./components/RoleRoute";
 import LandlordDashboard from "./pages/LandlordDashboard";
 import AddRoom from "./pages/AddRoom";
+import AdminDashboard from "./pages/AdminDashboard";
 
 const router = createBrowserRouter([
   {
@@ -65,6 +66,14 @@ const router = createBrowserRouter([
         element: (
           <RoleRoute allowedRoles={["landlord"]}>
             <AddRoom />
+          </RoleRoute>
+        ),
+      },
+      {
+        path: "admin/dashboard",
+        element: (
+          <RoleRoute allowedRoles={["admin"]}>
+            <AdminDashboard />
           </RoleRoute>
         ),
       },

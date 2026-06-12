@@ -56,12 +56,18 @@ const Dashboard = () => {
           </h1>
 
           <p className="mt-3 text-slate-600">
-            Admin frontend dashboard will be added in the next step.
+            Review, approve, reject, and manage room listings from your admin
+            dashboard.
           </p>
 
-          <div className="mt-8 inline-flex items-center gap-2 rounded-full bg-slate-100 px-5 py-3 text-sm font-bold text-slate-600">
-            <FiShield />
-            Admin access enabled
+          <div className="mt-8">
+            <Link
+              to="/admin/dashboard"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-700"
+            >
+              <FiShield />
+              Open Admin Dashboard
+            </Link>
           </div>
         </div>
       </section>
