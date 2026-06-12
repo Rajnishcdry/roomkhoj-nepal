@@ -1,0 +1,255 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import {
+  FiArrowLeft,
+  FiCalendar,
+  FiCheckCircle,
+  FiEye,
+  FiHome,
+  FiMapPin,
+  FiPhone,
+  FiUser,
+} from "react-icons/fi";
+import { getRoomById } from "../services/roomService";
+
+const roomTypeLabels = {
+  "single-room": "Single Room",
+  "shared-room": "Shared Room",
+  flat: "Flat",
+  apartment: "Apartment",
+  "hostel-room": "Hostel Room",
+};
+
+const RoomDetails = () => {
+  const { id } = useParams();
+
+  const [room, setRoom] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const fetchRoom = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getRoomById(id);
+      setRoom(data.room);
+    } catch (error) {
+      setError(
+        error.response?.data?.message ||
+          "Unable to fetch room details. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRoom();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-12 md:px-8">
+        <div className="h-[600px] animate-pulse rounded-3xl bg-white shadow-sm" />
+      </div>
+    );
+  }
+
+  if (error || !room) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-12 text-center md:px-8">
+        <h1 className="text-2xl font-extrabold text-slate-950">
+          Room not found
+        </h1>
+        <p className="mt-3 text-slate-600">{error}</p>
+        <Link
+          to="/rooms"
+          className="mt-6 inline-block rounded-full bg-emerald-600 px-6 py-3 text-sm font-bold text-white"
+        >
+          Back to Rooms
+        </Link>
+      </div>
+    );
+  }
+
+  const imageUrl =
+    room.images?.[0] ||
+    "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80";
+
+  const availableDate = room.availableFrom
+    ? new Date(room.availableFrom).toLocaleDateString()
+    : "Available soon";
+
+  return (
+    <section className="bg-slate-50">
+      <div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
+        <Link
+          to="/rooms"
+          className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-slate-600 shadow-sm hover:text-emerald-700"
+        >
+          <FiArrowLeft />
+          Back to Rooms
+        </Link>
+
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+          <div>
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <img
+                src={imageUrl}
+                alt={room.title}
+                className="h-[430px] w-full object-cover"
+              />
+            </div>
+
+            <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                    <FiCheckCircle />
+                    Verified Listing
+                  </div>
+
+                  <h1 className="text-3xl font-extrabold text-slate-950 md:text-4xl">
+                    {room.title}
+                  </h1>
+
+                  <p className="mt-3 flex items-center gap-2 text-slate-600">
+                    <FiMapPin className="text-emerald-600" />
+                    {room.address}, {room.area}, {room.city}
+                  </p>
+                </div>
+
+                <div className="rounded-3xl bg-slate-50 px-5 py-4 text-right">
+                  <p className="text-sm text-slate-500">Monthly Rent</p>
+                  <p className="text-2xl font-extrabold text-slate-950">
+                    Rs. {room.rent?.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-7 leading-8 text-slate-600">
+                {room.description}
+              </p>
+
+              <div className="mt-7 grid gap-4 md:grid-cols-4">
+                <InfoBox
+                  icon={FiHome}
+                  label="Type"
+                  value={roomTypeLabels[room.roomType] || room.roomType}
+                />
+                <InfoBox
+                  icon={FiCalendar}
+                  label="Available From"
+                  value={availableDate}
+                />
+                <InfoBox
+                  icon={FiEye}
+                  label="Views"
+                  value={`${room.views || 0}`}
+                />
+                <InfoBox
+                  icon={FiUser}
+                  label="Preferred"
+                  value={room.preferredTenant || "anyone"}
+                />
+              </div>
+
+              <div className="mt-7">
+                <h2 className="text-xl font-extrabold text-slate-950">
+                  Facilities
+                </h2>
+
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {room.facilities?.length > 0 ? (
+                    room.facilities.map((facility) => (
+                      <span
+                        key={facility}
+                        className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700"
+                      >
+                        {facility}
+                      </span>
+                    ))
+                  ) : (
+                    <p className="text-slate-500">No facilities listed.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:sticky lg:top-28">
+            <h2 className="text-xl font-extrabold text-slate-950">
+              Contact Landlord
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Contact information is shown for approved listings. Inquiry and
+              visit request features will be added in upcoming steps.
+            </p>
+
+            <div className="mt-6 space-y-4">
+              <div className="rounded-2xl bg-slate-50 p-4">
+                <p className="text-xs font-bold uppercase text-slate-500">
+                  Landlord
+                </p>
+                <p className="mt-1 font-bold text-slate-950">
+                  {room.landlord?.fullName || "Landlord"}
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-slate-50 p-4">
+                <p className="text-xs font-bold uppercase text-slate-500">
+                  Phone
+                </p>
+                <p className="mt-1 flex items-center gap-2 font-bold text-slate-950">
+                  <FiPhone className="text-emerald-600" />
+                  {room.contactPhone}
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-slate-50 p-4">
+                <p className="text-xs font-bold uppercase text-slate-500">
+                  Deposit
+                </p>
+                <p className="mt-1 font-bold text-slate-950">
+                  Rs. {room.deposit?.toLocaleString() || 0}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="mt-6 w-full rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-emerald-700"
+            >
+              Send Inquiry
+            </button>
+
+            <button
+              type="button"
+              className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
+            >
+              Request Visit
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const InfoBox = ({ icon: Icon, label, value }) => {
+  return (
+    <div className="rounded-2xl bg-slate-50 p-4">
+      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-emerald-700 shadow-sm">
+        <Icon />
+      </div>
+
+      <p className="mt-3 text-xs font-bold uppercase text-slate-500">{label}</p>
+
+      <p className="mt-1 font-bold text-slate-950">{value}</p>
+    </div>
+  );
+};
+
+export default RoomDetails;

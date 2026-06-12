@@ -9,6 +9,7 @@ import About from "./pages/About";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import "./App.css";
+import RoomDetails from "./pages/RoomDetails";
 
 const router = createBrowserRouter([
   {
@@ -23,6 +24,10 @@ const router = createBrowserRouter([
       {
         path: "rooms",
         element: <Rooms />,
+      },
+      {
+        path: "rooms/:id",
+        element: <RoomDetails />,
       },
       {
         path: "about",
