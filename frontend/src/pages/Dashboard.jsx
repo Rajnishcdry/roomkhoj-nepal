@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FiHome, FiPlus, FiSearch, FiShield } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import SavedRooms from "../components/SavedRooms";
+import TenantInquiries from "../components/TenantInquiries";
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -102,6 +103,7 @@ const Dashboard = () => {
         </div>
       </div>
       <SavedRooms />
+      <TenantInquiries />
     </section>
   );
 };

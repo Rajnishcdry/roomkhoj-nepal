@@ -18,6 +18,7 @@ import {
   removeSavedRoom,
   saveRoom,
 } from "../services/roomService";
+import { createInquiry } from "../services/inquiryService";
 
 const roomTypeLabels = {
   "single-room": "Single Room",
@@ -45,6 +46,12 @@ const RoomDetails = () => {
   const [saveLoading, setSaveLoading] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [error, setError] = useState("");
+
+  const [inquiryMessage, setInquiryMessage] = useState("");
+  const [inquiryPhone, setInquiryPhone] = useState("");
+  const [inquiryLoading, setInquiryLoading] = useState(false);
+  const [inquirySuccess, setInquirySuccess] = useState("");
+  const [inquiryError, setInquiryError] = useState("");
 
   const fetchRoom = async () => {
     try {
@@ -115,6 +122,50 @@ const RoomDetails = () => {
       alert(error.response?.data?.message || "Unable to update saved room.");
     } finally {
       setSaveLoading(false);
+    }
+  };
+
+  const handleInquirySubmit = async (e) => {
+    e.preventDefault();
+
+    setInquirySuccess("");
+    setInquiryError("");
+
+    if (!isAuthenticated) {
+      setInquiryError("Please login as a tenant to send inquiry.");
+      return;
+    }
+
+    if (user?.role !== "tenant") {
+      setInquiryError("Only tenants can send inquiries.");
+      return;
+    }
+
+    if (!inquiryMessage || !inquiryPhone) {
+      setInquiryError("Please provide your message and phone number.");
+      return;
+    }
+
+    try {
+      setInquiryLoading(true);
+
+      await createInquiry({
+        roomId: id,
+        message: inquiryMessage,
+        phone: inquiryPhone,
+      });
+
+      setInquirySuccess(
+        "Inquiry sent successfully. The landlord can now contact you.",
+      );
+      setInquiryMessage("");
+      setInquiryPhone("");
+    } catch (error) {
+      setInquiryError(
+        error.response?.data?.message || "Unable to send inquiry.",
+      );
+    } finally {
+      setInquiryLoading(false);
     }
   };
 
@@ -276,8 +327,7 @@ const RoomDetails = () => {
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Contact information is shown for approved listings. Inquiry and
-              visit request features will be added in upcoming steps.
+              Save this listing or send an inquiry directly to the landlord.
             </p>
 
             <div className="mt-6 space-y-4">
@@ -328,12 +378,61 @@ const RoomDetails = () => {
                   : "Save Room"}
             </button>
 
-            <button
-              type="button"
-              className="mt-3 w-full rounded-2xl bg-slate-950 px-5 py-3.5 text-sm font-bold text-white hover:bg-slate-800"
-            >
-              Send Inquiry
-            </button>
+            <form onSubmit={handleInquirySubmit} className="mt-6">
+              <h3 className="text-sm font-extrabold text-slate-950">
+                Send Inquiry
+              </h3>
+
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                Send your message and phone number to the landlord.
+              </p>
+
+              {inquirySuccess && (
+                <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+                  {inquirySuccess}
+                </div>
+              )}
+
+              {inquiryError && (
+                <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                  {inquiryError}
+                </div>
+              )}
+
+              <div className="mt-4">
+                <label className="text-xs font-bold uppercase text-slate-500">
+                  Your Phone
+                </label>
+                <input
+                  type="text"
+                  value={inquiryPhone}
+                  onChange={(e) => setInquiryPhone(e.target.value)}
+                  placeholder="9800000000"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white"
+                />
+              </div>
+
+              <div className="mt-4">
+                <label className="text-xs font-bold uppercase text-slate-500">
+                  Message
+                </label>
+                <textarea
+                  value={inquiryMessage}
+                  onChange={(e) => setInquiryMessage(e.target.value)}
+                  rows="4"
+                  placeholder="Hello, I am interested in this room..."
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:bg-white"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={inquiryLoading}
+                className="mt-4 w-full rounded-2xl bg-slate-950 px-5 py-3.5 text-sm font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {inquiryLoading ? "Sending..." : "Send Inquiry"}
+              </button>
+            </form>
 
             <button
               type="button"

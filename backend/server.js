@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const roomRoutes = require("./routes/roomRoutes");
+const inquiryRoutes = require("./routes/inquiryRoutes");
 
 // Load environment variables
 dotenv.config();
@@ -29,6 +30,7 @@ app.use(
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/rooms", roomRoutes);
+app.use("/api/inquiries", inquiryRoutes);
 
 // Test route
 app.get("/", (req, res) => {

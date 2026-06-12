@@ -1,19 +1,21 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import RoleRoute from "./components/RoleRoute";
+
 import Home from "./pages/Home";
 import Rooms from "./pages/Rooms";
+import RoomDetails from "./pages/RoomDetails";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import About from "./pages/About";
 import Dashboard from "./pages/Dashboard";
-import NotFound from "./pages/NotFound";
-import "./App.css";
-import RoomDetails from "./pages/RoomDetails";
-import RoleRoute from "./components/RoleRoute";
 import LandlordDashboard from "./pages/LandlordDashboard";
 import AddRoom from "./pages/AddRoom";
 import AdminDashboard from "./pages/AdminDashboard";
+import NotFound from "./pages/NotFound";
+
+import "./App.css";
 
 const router = createBrowserRouter([
   {
