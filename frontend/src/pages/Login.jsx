@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiArrowRight, FiLock, FiMail } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
+import { getDashboardPath } from "../utils/getDashboardPath";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -33,8 +34,8 @@ const Login = () => {
 
     try {
       setLoading(true);
-      await login(formData);
-      navigate("/dashboard");
+      const data = await login(formData);
+      navigate(getDashboardPath(data.user));
     } catch (error) {
       setError(error.response?.data?.message || "Login failed.");
     } finally {

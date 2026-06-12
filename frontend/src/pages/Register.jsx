@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { getDashboardPath } from "../utils/getDashboardPath";
 import {
   FiArrowRight,
   FiHome,
@@ -48,8 +49,8 @@ const Register = () => {
 
     try {
       setLoading(true);
-      await register(formData);
-      navigate("/dashboard");
+      const data = await register(formData);
+      navigate(getDashboardPath(data.user));
     } catch (error) {
       setError(
         error.response?.data?.message ||

@@ -221,7 +221,7 @@ const AddRoom = () => {
               onChange={handleChange}
               options={[
                 { value: "anyone", label: "Anyone" },
-                { value: "student", label: "Student" },
+                { value: "tenant", label: "tenant" },
                 { value: "family", label: "Family" },
                 {
                   value: "working-professional",

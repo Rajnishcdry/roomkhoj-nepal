@@ -1,10 +1,13 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FiSearch, FiUserPlus, FiLogOut, FiGrid } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
+import { getDashboardPath } from "../utils/getDashboardPath";
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+
+  const dashboardPath = getDashboardPath(user);
 
   const navLinkClass = ({ isActive }) =>
     isActive
@@ -29,7 +32,7 @@ const Navbar = () => {
               RoomKhoj
             </h1>
             <p className="text-xs font-medium text-slate-500">
-              Tenant Rentals Nepal
+              Room & Flat Rentals
             </p>
           </div>
         </Link>
@@ -38,23 +41,17 @@ const Navbar = () => {
           <NavLink to="/" className={navLinkClass}>
             Home
           </NavLink>
+
           <NavLink to="/rooms" className={navLinkClass}>
             Rooms
           </NavLink>
+
           <NavLink to="/about" className={navLinkClass}>
             About
           </NavLink>
+
           {isAuthenticated && (
-            <NavLink
-              to={
-                user?.role === "landlord"
-                  ? "/landlord/dashboard"
-                  : user?.role === "admin"
-                    ? "/admin/dashboard"
-                    : "/dashboard"
-              }
-              className={navLinkClass}
-            >
+            <NavLink to={dashboardPath} className={navLinkClass}>
               Dashboard
             </NavLink>
           )}
@@ -64,14 +61,8 @@ const Navbar = () => {
           {isAuthenticated ? (
             <>
               <Link
-                to={
-                  user?.role === "landlord"
-                    ? "/landlord/dashboard"
-                    : user?.role === "admin"
-                      ? "/admin/dashboard"
-                      : "/dashboard"
-                }
-                className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700"
+                to={dashboardPath}
+                className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold capitalize text-slate-700"
               >
                 {user?.fullName?.split(" ")[0]} • {user?.role}
               </Link>
@@ -114,11 +105,12 @@ const Navbar = () => {
           {isAuthenticated ? (
             <>
               <Link
-                to="/dashboard"
+                to={dashboardPath}
                 className="rounded-full bg-emerald-600 p-2 text-white"
               >
                 <FiGrid />
               </Link>
+
               <button
                 type="button"
                 onClick={handleLogout}

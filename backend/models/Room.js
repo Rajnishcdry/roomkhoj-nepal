@@ -74,7 +74,7 @@ const roomSchema = new mongoose.Schema(
       type: String,
       enum: [
         "anyone",
-        "student",
+        "tenant",
         "family",
         "working-professional",
         "female-only",
